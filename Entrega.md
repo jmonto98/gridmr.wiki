@@ -131,7 +131,7 @@ flowchart LR
   C[Cliente REST] -->|POST /job| M[Maestro]
   M -->|GET /info, POST /run| W1[Worker 1]
   M -->|GET /info, POST /run| W2[Worker 2]
-  M -->|Respuesta agregada| C
+  M -->|Respuesta consolidad| C
 ```
 
 **Despliegue multi-host (Internet)**
@@ -173,10 +173,6 @@ sequenceDiagram
 ## 3. Protocolos de comunicación
 - **Cliente ⇄ Maestro:** REST JSON. Endpoints principales: `GET /files`, `GET /workers`, `POST /job`.
 - **Maestro ⇄ Workers:** REST JSON. Endpoints: `GET /info`, `POST /run`.
-- **Workers ⇄ Workers:** no requerido en v1 (se evalúa para *shuffle*).  
-**Errores y timeouts:** el Maestro aplica timeouts y agrega `warnings` si algún worker no responde.  
-**CORS/Seguridad:** habilitar CORS si el Maestro es público; API key opcional (`x-api-key`).
-
 ---
 
 ## 4. Planificación y asignación de tareas
