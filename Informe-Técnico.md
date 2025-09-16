@@ -1,5 +1,11 @@
 # Informe Técnico – Proyecto GridMR
 
+**Curso:** ST0263 / SI3007 – 2025-2  
+**Proyecto:** GridMR – Sistema MapReduce en Grid Computing  
+**Autores:** _Daniel Alberto Posada Murillo, John Jairo Montoya Moreno, Orleis Quiceno Velasquez_  
+
+---
+
 ## 1. Descripción del servicio y problema abordado
 
 El proyecto **GridMR** implementa un sistema de **procesamiento distribuido tipo MapReduce** utilizando **FastAPI** y **Docker Compose**.  
