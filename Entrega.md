@@ -62,97 +62,30 @@ GridMR es un sistema distribuido **Maestro–Workers** que implementa el paradig
 ## 2. Arquitectura del sistema
 
 ### 2.0 Diagrama arquitectónico (alto nivel)
-> Compatible con GitHub (Mermaid). También puedes subir la imagen `gridmr_arquitectura.png`.
-
 ```mermaid
-graph TD
-  %% Nodos principales
-  C[Cliente REST\n(cURL / Postman / App)]
-  subgraph MZ[Maestro]
-    M[FastAPI Maestro\n:8000]
-    MF[(Manifests\nmaster/gridfs/manifests)]
-  end
-
-  subgraph WK[Cluster de Workers]
-    direction TB
-    subgraph W1Z[Worker1]
-      W1[FastAPI Worker1\n:8001]
-      D1[/Volumen /data\n./chunks/worker1/]
+graph LR
+    subgraph GridNet [Docker Network: gridnet]
+        Client[Cliente HTTP/REST]
+        Master[Master<br/>FastAPI:8000]
+        W1[Worker1<br/>FastAPI:8001]
+        W2[Worker2<br/>FastAPI:8002]
+        W3[Worker3<br/>FastAPI:8003]
+        W4[Worker4<br/>FastAPI:8004]
     end
-    subgraph W2Z[Worker2]
-      W2[FastAPI Worker2\n:8002]
-      D2[/Volumen /data\n./chunks/worker2/]
-    end
-    subgraph W3Z[Worker3]
-      W3[FastAPI Worker3\n:8003]
-      D3[/Volumen /data\n./chunks/worker3/]
-    end
-    subgraph W4Z[Worker4]
-      W4[FastAPI Worker4\n:8004]
-      D4[/Volumen /data\n./chunks/worker4/]
-    end
-  end
 
-  subgraph ST[Preparación de datos]
-    B[(books/*.txt)]
-    SP[split_pile.py\n(particionado)]
-  end
+    Client -->|POST /job| Master
 
-  %% Flujos de control (HTTP JSON)
-  C -->|POST /job\nGET /files\nGET /workers| M
-  M -->|GET /info| W1
-  M -->|GET /info| W2
-  M -->|GET /info| W3
-  M -->|GET /info| W4
-  M -->|POST /run| W1
-  M -->|POST /run| W2
-  M -->|POST /run| W3
-  M -->|POST /run| W4
+    Master -->|/run, /info| W1
+    Master -->|/run, /info| W2
+    Master -->|/run, /info| W3
+    Master -->|/run, /info| W4
 
-  %% Flujos de datos (archivos / volúmenes)
-  B --> SP
-  SP -->|genera chunks| D1
-  SP -->|genera chunks| D2
-  SP -->|genera chunks| D3
-  SP -->|genera chunks| D4
-  SP -->|genera manifest| MF
-  MF -.lectura/.-> M
+    W1 -->|chunks locales<br/>/data| W1Chunks[(./chunks/worker1)]
+    W2 -->|chunks locales<br/>/data| W2Chunks[(./chunks/worker2)]
+    W3 -->|chunks locales<br/>/data| W3Chunks[(./chunks/worker3)]
+    W4 -->|chunks locales<br/>/data| W4Chunks[(./chunks/worker4)]
 
-  %% Montajes
-  D1 --- W1
-  D2 --- W2
-  D3 --- W3
-  D4 --- W4
-```
-
-**Vista de componentes (flujo general)**
-```mermaid
-flowchart LR
-  C[Cliente REST] -->|POST /job| M[Maestro]
-  M -->|GET /info, POST /run| W1[Worker 1]
-  W1 -->|Respuesta Obtenida| M
-  M -->|GET /info, POST /run| W2[Worker 2]
-  W2 -->|Respuesta Obtenida| M
-  M -->|Respuesta Consolidad| C
-```
-
-**Despliegue multi-host (Internet)**
-```mermaid
-graph TB
-  subgraph Host_A [VM A]
-    M[Maestro:8000]
-  end
-  subgraph Host_B [VM B]
-    W1[Worker1:8001]
-  end
-  subgraph Host_C [VM C]
-    W2[Worker2:8002]
-  end
-  Internet((Internet))
-  C[(Cliente)]
-  C <--> Internet <--> M
-  M <--> W1
-  M <--> W2
+    Master -->|GridFS simulado<br/>/app/gridfs| GridFS[(./master/gridfs)]
 ```
 
 **Secuencia de un job**
