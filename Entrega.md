@@ -130,8 +130,10 @@ graph TD
 flowchart LR
   C[Cliente REST] -->|POST /job| M[Maestro]
   M -->|GET /info, POST /run| W1[Worker 1]
+  W1 -->|Respuesta Obtenida| M
   M -->|GET /info, POST /run| W2[Worker 2]
-  M -->|Respuesta consolidad| C
+  W2 -->|Respuesta Obtenida| M
+  M -->|Respuesta Consolidad| C
 ```
 
 **Despliegue multi-host (Internet)**
