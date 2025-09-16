@@ -22,7 +22,7 @@ El problema abordado es el procesamiento eficiente de grandes volúmenes de dato
 * **Workers:** procesan localmente sus propios fragmentos de texto (fase *Map*), devolviendo resultados parciales al master.
 * **Master (fase Reduce):** agrega los resultados y responde al cliente con el resultado consolidado.
 
-### Diagrama arquitectónico (Mermaid)
+### Diagrama arquitectónico
 
 ```mermaid
 graph LR
@@ -49,6 +49,22 @@ graph LR
 
     Master -->|GridFS simulado<br/>/app/gridfs| GridFS[(./master/gridfs)]
 ````
+---
+
+### Secuencia de un Job
+```mermaid
+sequenceDiagram
+  participant C as Cliente
+  participant M as Maestro
+  participant W1 as Worker1
+  participant W2 as Worker2
+  C->>M: POST /job {file_key, operation, category, target?}
+  M->>W1: POST /run {..., chunk_ids}
+  M->>W2: POST /run {..., chunk_ids}
+  W1-->>M: 200 RunResult (parcial)
+  W2-->>M: 200 RunResult (parcial)
+  M-->>C: 200 JobResponse (agregado + estado)
+```
 
 ---
 
